@@ -66,6 +66,14 @@ uv sync
 uv run nicegui-mcp
 ```
 
+Default transport is stdio (for MCP clients). To serve over HTTP instead, set:
+
+- `NICEGUI_MCP_TRANSPORT=streamable-http` (stateless JSON responses) or `sse`
+- `NICEGUI_MCP_HOST` (default `127.0.0.1`)
+- `NICEGUI_MCP_PORT` (default `8000`)
+
+Example: `NICEGUI_MCP_TRANSPORT=streamable-http NICEGUI_MCP_PORT=9000 uv run nicegui-mcp`
+
 ## Test
 
 ```bash

@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import json
+import os
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 from .analyzers import analyze_code
 from .fixers import fix_code
@@ -39,11 +40,10 @@ PREFLIGHT_CONTENT = (
     "**Convention:** Before shipping NiceGUI code, run `review_nicegui_code`."
 )
 
-mcp = FastMCP(
+mcp = MCPServer(
     name="NiceGUI MCP",
     instructions=INSTRUCTIONS,
-    stateless_http=True,
-    json_response=True,
+    version="0.1.0",
 )
 
 
@@ -182,7 +182,30 @@ def get_pattern(pattern_name: str) -> dict:
 
 
 def main() -> None:
-    mcp.run()
+    # [AI - BEGIN]
+    transport = os.environ.get("NICEGUI_MCP_TRANSPORT", "stdio").strip().lower()
+
+    if transport == "stdio":
+        mcp.run()
+        return
+
+    if transport not in ("streamable-http", "sse"):
+        raise ValueError(
+            f"Unsupported NICEGUI_MCP_TRANSPORT {transport!r}; supported: stdio, streamable-http, sse"
+        )
+
+    host = os.environ.get("NICEGUI_MCP_HOST", "127.0.0.1")
+    port_value = os.environ.get("NICEGUI_MCP_PORT", "8000")
+    try:
+        port = int(port_value)
+    except ValueError:
+        raise ValueError(f"Invalid NICEGUI_MCP_PORT {port_value!r}; expected an integer") from None
+
+    if transport == "streamable-http":
+        mcp.run("streamable-http", host=host, port=port, stateless_http=True, json_response=True)
+    else:
+        mcp.run("sse", host=host, port=port)
+    # [AI - END]
 
 
 if __name__ == "__main__":
