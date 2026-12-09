@@ -54,7 +54,9 @@ NiceGUI MCP is a docs-first [Model Context Protocol](https://modelcontextprotoco
 4. Reanalyze the updated code.
 5. Generate a better pattern when the issue is architectural rather than local.
 
-## Installation
+## Installation (for local development)
+
+Installation is optional — see "Run without installation" below.
 
 ```bash
 uv sync
@@ -74,6 +76,26 @@ Default transport is stdio (for MCP clients). To serve over HTTP instead, set:
 
 Example: `NICEGUI_MCP_TRANSPORT=streamable-http NICEGUI_MCP_PORT=9000 uv run nicegui-mcp`
 
+## Run without installation (uvx)
+
+Run it straight from GitHub — no clone, no `uv sync`, no venv needed. `uv` is the only prerequisite (install it via `curl -LsSf https://astral.sh/uv/install.sh | sh` or `pip install uv`).
+
+```bash
+uvx --from git+https://github.com/start-trek/nicegui-mcp nicegui-mcp
+```
+
+The env-var overrides work the same way:
+
+```bash
+NICEGUI_MCP_TRANSPORT=streamable-http NICEGUI_MCP_PORT=9000 uvx --from git+https://github.com/start-trek/nicegui-mcp nicegui-mcp
+```
+
+Optional extras:
+
+- pin a revision: `--from git+https://github.com/start-trek/nicegui-mcp@<tag-or-commit>`
+- install it as a persistent tool: `uv tool install git+https://github.com/start-trek/nicegui-mcp` then run `nicegui-mcp`
+- run from a local checkout instead: `uvx --from . nicegui-mcp`
+
 ## Test
 
 ```bash
@@ -88,6 +110,19 @@ uv run pytest -q
     "nicegui-mcp": {
       "command": "uv",
       "args": ["run", "--directory", "/path/to/nicegui-mcp", "nicegui-mcp"]
+    }
+  }
+}
+```
+
+Or, with no local checkout:
+
+```json
+{
+  "mcpServers": {
+    "nicegui-mcp": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/start-trek/nicegui-mcp", "nicegui-mcp"]
     }
   }
 }
