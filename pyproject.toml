@@ -5,7 +5,7 @@ description = "Docs-first MCP server for NiceGUI guidance, static analysis, safe
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-  "mcp>=1.26.0",
+  "mcp>=2.3.0,<3",
   "pydantic>=2.7.0",
 ]
 
